@@ -17,7 +17,7 @@
 #define ODD_RUN_PADDING 2
 #define WIDTH 480
 #define HEIGHT 320
-
+#define  MAX_COMPRESSION 13
 static int read_byte(int *value_p) {
    int value = nxt_chr();
 
@@ -30,8 +30,8 @@ static uint16_t pixel_row[WIDTH] = {};
 static uint16_t uncompressed_pixel_row[10000] = {};
 static uint16_t uncompressed_pixel_row_blurred[10000] = {};
 
-static uint16_t uncompressed_rows[5][WIDTH] = {};
-static uint16_t uncompressed_rows_blurred[5][WIDTH] = {};
+static uint16_t uncompressed_rows[MAX_COMPRESSION][WIDTH] = {};
+static uint16_t uncompressed_rows_blurred[MAX_COMPRESSION][WIDTH] = {};
 
 static int put_pixel(int x, int index,int compressed, int row) {
    uint16_t color;
@@ -46,9 +46,9 @@ static int put_pixel(int x, int index,int compressed, int row) {
 }
 static int put_pixel_color(int x, uint16_t pixel, int row, int radius) {
    if(x < WIDTH) {
-      uncompressed_rows[row% radius][x] = pixel;
+      uncompressed_rows[row%radius][x] = pixel;
    }
-   return  EOK;
+   return EOK;
 }
 
 static int draw_run(int x, int row, int count, int index, const BITMAPINFOHEADER *info_hdr_p, int compressed) {
@@ -72,7 +72,7 @@ uint16_t get_color(int x, int length){
    
 }
 void compress_row( int radius, int length, int row) {
-   uint16_t buffer[radius];
+   uint16_t buffer[radius] = {};
    const int row_start = 0;
    int dif = 0;
    int sum = 0;
@@ -97,15 +97,34 @@ void compress_row( int radius, int length, int row) {
       put_pixel_color(i, 0x0000, radius, radius);
    }
 }
-void compress_y(int radius, int length, int row) {
-   for(int y = 0; y < WIDTH; y ++) {
-
+uint16_t get_color_xy(int y, int x){
+   if(y < 0) {
+      return uncompressed_rows[0][x];
+   }
+   if(y >= MAX_COMPRESSION) {
+      return uncompressed_rows[MAX_COMPRESSION -1][x];
+   }
+   return uncompressed_rows[y][x];
+}
+void compress_y(int radius) {
+   for(int x = 0; x < WIDTH; x++) {
+      uint16_t buffer[radius] = {};
       int sum = 0;
-      for(int i = 0; i < radius; i++) {
-         sum += uncompressed_rows[radius%i][y];
+      int dif = 0;
+      int start_y = 0;
+      int y = start_y - 2* radius;
+      while(y < radius) {
+         sum += dif;
+         dif += get_color_xy(y,x);
+         if(y > start_y){
+            dif += buffer[y%radius];
+            uncompressed_rows_blurred[y][x] = sum/(radius * radius);
+            uint16_t p = get_color_xy( y, x);
+            buffer[y%radius] = p;
+            dif -= 2*p;
+         }
+         y++;
       }
-      sum /= radius;
-      uncompressed_rows_blurred[row%radius][y] = sum;
    }
 }
 static int draw_absolute(int x, int row, int count, const BITMAPINFOHEADER *info_hdr_p,int compressed) {
@@ -157,9 +176,9 @@ int bmp_rle8_draw(const BITMAPINFOHEADER *info_hdr_p) {
             x = 0;
             if(compression_faktor != 1){
                compress_row(compression_faktor, width, row);
-               compress_y(compression_faktor, width, row);
+               compress_y(compression_faktor);
                if(row%compression_faktor == 0){ 
-                  memcpy(pixel_row, uncompressed_rows_blurred[row%compression_faktor], sizeof(uint16_t) * WIDTH);
+                  memcpy(pixel_row, uncompressed_rows_blurred[compression_faktor/2], sizeof(uint16_t) * WIDTH);
                   picture_out_row(row_print_pos, pixel_row);
                   row_print_pos--;
                }
@@ -176,9 +195,8 @@ int bmp_rle8_draw(const BITMAPINFOHEADER *info_hdr_p) {
             x += delta_x;
             if(compression_faktor != 1){
                compress_row(compression_faktor, width, row);
-               compress_y(compression_faktor, width, row);
-
                if(row% compression_faktor == 0){
+                  compress_y(compression_faktor);    
                   memcpy(pixel_row, uncompressed_rows_blurred[row%compression_faktor], sizeof(uint16_t) * WIDTH);
                   picture_out_row(row_print_pos, pixel_row);
                   row_print_pos--;
