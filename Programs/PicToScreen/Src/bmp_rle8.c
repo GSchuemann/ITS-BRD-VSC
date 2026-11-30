@@ -107,6 +107,9 @@ uint16_t get_color_xy(int y, int x){
    return uncompressed_rows[y][x];
 }
 void compress_y(int radius) {
+   if(radius%2 ==0){
+      radius +=1;
+   }
    for(int x = 0; x < WIDTH; x++) {
       uint16_t buffer[radius] = {};
       int sum = 0;
@@ -115,10 +118,12 @@ void compress_y(int radius) {
       int y = start_y - 2* radius;
       while(y < radius) {
          sum += dif;
-         dif += get_color_xy(y,x);
-         if(y > start_y){
+         dif += get_color_xy(y+radius,x);
+         if(y >= start_y){
             dif += buffer[y%radius];
             uncompressed_rows_blurred[y][x] = sum/(radius * radius);
+         }
+         if(y +1>= start_y){
             uint16_t p = get_color_xy( y, x);
             buffer[y%radius] = p;
             dif -= 2*p;
@@ -126,6 +131,18 @@ void compress_y(int radius) {
          y++;
       }
    }
+   if(radius%2 == 0){
+   for(int x = 0; x < WIDTH; x++) {
+      uint16_t p1 = uncompressed_rows_blurred[radius/2][x];
+      uint16_t p2 = uncompressed_rows_blurred[(radius/2) + 1][x];
+      pixel_row[x] = (p1 + p2) /2; 
+   }
+   } else {
+      memcpy(pixel_row, uncompressed_rows_blurred[radius/2], sizeof(uint16_t) * WIDTH);
+   }
+
+
+
 }
 static int draw_absolute(int x, int row, int count, const BITMAPINFOHEADER *info_hdr_p,int compressed) {
    int width = (int)info_hdr_p->biWidth;
@@ -176,9 +193,8 @@ int bmp_rle8_draw(const BITMAPINFOHEADER *info_hdr_p) {
             x = 0;
             if(compression_faktor != 1){
                compress_row(compression_faktor, width, row);
-               compress_y(compression_faktor);
-               if(row%compression_faktor == 0){ 
-                  memcpy(pixel_row, uncompressed_rows_blurred[compression_faktor/2], sizeof(uint16_t) * WIDTH);
+               if(row%compression_faktor == 0){
+                  compress_y(compression_faktor); 
                   picture_out_row(row_print_pos, pixel_row);
                   row_print_pos--;
                }
@@ -197,7 +213,6 @@ int bmp_rle8_draw(const BITMAPINFOHEADER *info_hdr_p) {
                compress_row(compression_faktor, width, row);
                if(row% compression_faktor == 0){
                   compress_y(compression_faktor);    
-                  memcpy(pixel_row, uncompressed_rows_blurred[row%compression_faktor], sizeof(uint16_t) * WIDTH);
                   picture_out_row(row_print_pos, pixel_row);
                   row_print_pos--;
                }
