@@ -106,10 +106,22 @@ uint16_t get_color_xy(int y, int x){
    }
    return uncompressed_rows[y][x];
 }
+uint16_t avg_colors(uint16_t p1, uint16_t p2){
+   uint8_t p1red = p1 >> (1U << 11); 
+   uint8_t p2red = p2 >> (1U << 11); 
+   uint8_t p1green = (p1 >> (1U << 5)) & 0b111111; 
+   uint8_t p2green = (p2 >> (1U << 5)) & 0b111111; 
+   uint8_t p1blue = (p1 >> (1U << 5)) & 0b11111; 
+   uint8_t p2blue = (p2 >> (1U << 5)) & 0b11111; 
+   uint8_t red = (p1red + p2red) /2;
+   uint8_t green = (p1green + p2green) /2;
+   uint8_t blue = (p1blue + p2blue) /2;
+   return (red << 11) | (green << 5) | blue; 
+}
 void compress_y(int radius) {
-   if(radius%2 ==0){
-      radius +=1;
-   }
+   // if(radius%2 ==0){
+   //    radius +=1;
+   // }
    for(int x = 0; x < WIDTH; x++) {
       uint16_t buffer[radius] = {};
       int sum = 0;
@@ -122,8 +134,6 @@ void compress_y(int radius) {
          if(y >= start_y){
             dif += buffer[y%radius];
             uncompressed_rows_blurred[y][x] = sum/(radius * radius);
-         }
-         if(y +1>= start_y){
             uint16_t p = get_color_xy( y, x);
             buffer[y%radius] = p;
             dif -= 2*p;
@@ -134,15 +144,12 @@ void compress_y(int radius) {
    if(radius%2 == 0){
    for(int x = 0; x < WIDTH; x++) {
       uint16_t p1 = uncompressed_rows_blurred[radius/2][x];
-      uint16_t p2 = uncompressed_rows_blurred[(radius/2) + 1][x];
-      pixel_row[x] = (p1 + p2) /2; 
+      uint16_t p2 = uncompressed_rows[(radius/2) -1][x];
+      pixel_row[x] = p1; //TODO bei geraden Radius die AVG Funktion korrekt implementieren. Aber geht erstmal auch so.
    }
    } else {
-      memcpy(pixel_row, uncompressed_rows_blurred[radius/2], sizeof(uint16_t) * WIDTH);
+      memcpy(pixel_row, uncompressed_rows[(radius/2)], sizeof(uint16_t) * WIDTH);
    }
-
-
-
 }
 static int draw_absolute(int x, int row, int count, const BITMAPINFOHEADER *info_hdr_p,int compressed) {
    int width = (int)info_hdr_p->biWidth;
@@ -170,7 +177,7 @@ int bmp_rle8_draw(const BITMAPINFOHEADER *info_hdr_p) {
 
    int x = 0;
    int row = 0;
-   int row_print_pos = 320;
+   int row_print_pos = HEIGHT;
    int count;
    int value;
    int delta_x;
@@ -199,9 +206,11 @@ int bmp_rle8_draw(const BITMAPINFOHEADER *info_hdr_p) {
                   row_print_pos--;
                }
             } else {
-               picture_out_row(row, pixel_row);
+               picture_out_row(row_print_pos, pixel_row);
+               row_print_pos--;
+
             }
-            row--;
+            row++;
             break;
          case  ESC_END_OF_BITMAP:
             return EOK;
@@ -214,12 +223,14 @@ int bmp_rle8_draw(const BITMAPINFOHEADER *info_hdr_p) {
                if(row% compression_faktor == 0){
                   compress_y(compression_faktor);    
                   picture_out_row(row_print_pos, pixel_row);
-                  row_print_pos--;
+                  row_print_pos-= delta_y;
                }
             } else {
-               picture_out_row(row, pixel_row);
+               picture_out_row(row_print_pos, pixel_row);
+               row_print_pos-= delta_y;
+
             }
-            row -= delta_y;
+            row += delta_y;
             break;
          default:
             RETURN_ON_ERROR(draw_absolute(x, row, value, info_hdr_p,compression_faktor != 1 ? 1 : 0));
