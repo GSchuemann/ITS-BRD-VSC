@@ -27,8 +27,8 @@ static int read_byte(int *value_p) {
 }
 
 static uint16_t pixel_row[WIDTH] = {};
-static uint16_t uncompressed_pixel_row[10000] = {};
-static uint16_t uncompressed_pixel_row_blurred[10000] = {};
+static uint16_t uncompressed_pixel_row[MAX_COMPRESSION * WIDTH] = {};
+static uint16_t uncompressed_pixel_row_blurred[MAX_COMPRESSION * WIDTH] = {};
 
 static uint16_t uncompressed_rows[MAX_COMPRESSION][WIDTH] = {};
 static uint16_t uncompressed_rows_blurred[MAX_COMPRESSION][WIDTH] = {};
@@ -62,7 +62,7 @@ static int draw_run(int x, int row, int count, int index, const BITMAPINFOHEADER
    return EOK;
 }
 uint16_t get_color(int x, int length){
-   if(x < length) {
+   if(x < 0) {
       return uncompressed_pixel_row[0];
    } 
    if(x >= length) {
@@ -118,11 +118,14 @@ uint16_t avg_colors(uint16_t p1, uint16_t p2){
    uint8_t blue = (p1blue + p2blue) /2;
    return (red << 11) | (green << 5) | blue; 
 }
-void compress_y(int radius) {
+void compress_y(int radius, int width) {
    // if(radius%2 ==0){
    //    radius +=1;
    // }
-   for(int x = 0; x < WIDTH; x++) {
+   for(int x = 0; x < width; x++) {
+      if(radius%2 == 0){
+         radius -=  1; //Radius needs to be odd.
+      }
       uint16_t buffer[radius] = {};
       int sum = 0;
       int dif = 0;
@@ -201,14 +204,13 @@ int bmp_rle8_draw(const BITMAPINFOHEADER *info_hdr_p) {
             if(compression_faktor != 1){
                compress_row(compression_faktor, width, row);
                if(row%compression_faktor == 0){
-                  compress_y(compression_faktor); 
+                  compress_y(compression_faktor, width); 
                   picture_out_row(row_print_pos, pixel_row);
                   row_print_pos--;
                }
             } else {
                picture_out_row(row_print_pos, pixel_row);
                row_print_pos--;
-
             }
             row++;
             break;
@@ -221,7 +223,7 @@ int bmp_rle8_draw(const BITMAPINFOHEADER *info_hdr_p) {
             if(compression_faktor != 1){
                compress_row(compression_faktor, width, row);
                if(row% compression_faktor == 0){
-                  compress_y(compression_faktor);    
+                  compress_y(compression_faktor, width);    
                   picture_out_row(row_print_pos, pixel_row);
                   row_print_pos-= delta_y;
                }
