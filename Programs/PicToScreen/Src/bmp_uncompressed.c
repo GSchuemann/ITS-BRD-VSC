@@ -1,3 +1,11 @@
+/**
+ ******************************************************************************
+ * @file    bmp_uncompressed.c
+ * @author  Xuan Hoang Duy Trinh, Georg Schümann
+ * @brief   Dekodieren und Ausgeben unkomprimierter 8-Bit-BMP-Bilder
+ ******************************************************************************
+ */
+/* Includes ------------------------------------------------------------------*/
 #include "bmp_uncompressed.h"
 #include "errorhandler.h"
 #include "picture_out.h"

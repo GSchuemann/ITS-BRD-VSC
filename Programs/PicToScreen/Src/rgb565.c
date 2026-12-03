@@ -1,3 +1,10 @@
+/**
+ ******************************************************************************
+ * @file    rgb565.c
+ * @author  Xuan Hoang Duy Trinh, Georg Schümann
+ * @brief   Konvertieren von RGB-Farbkomponenten in das RGB565-Format
+ ******************************************************************************
+ */
 #include "rgb565.h"
 #define RED_SHRINK 3
 #define GREEN_SHRINK 2

@@ -1,3 +1,10 @@
+/**
+ ******************************************************************************
+ * @file    pixeldata.c
+ * @author  Xuan Hoang Duy Trinh, Georg Schümann
+ * @brief   Überspringen des Datenbereichs zwischen BMP-Headern und Pixeldaten
+ ******************************************************************************
+ */
 #include "pixeldata.h"
 #include "errorhandler.h"
 #include "input.h"
