@@ -14,7 +14,8 @@ void set_pin1_input() {
 }
 
 void set_pin1_output() {
-    GPIOD -> MODER |= (0x01U << (2U * PIN1));
+    GPIOD->MODER &= ~(0x03U << (2U * PIN1));
+    GPIOD->MODER |=  (0x01U << (2U * PIN1));
 }
 
 void set_pin1_low() {
