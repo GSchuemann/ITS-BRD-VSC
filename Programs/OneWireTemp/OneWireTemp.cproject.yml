@@ -185,6 +185,7 @@ project:
         - file: Inc/io.h
         - file: Inc/onewire.h
         - file: Inc/mydelay.h
+        - file: Inc/onewire_tree_search.h
 
     # Benutzerdefinierte Programmdateien
     - group: Program/User/Src
@@ -193,6 +194,7 @@ project:
         - file: Src/io.c
         - file: Src/onewire.c
         - file: Src/mydelay.c
+        - file: Src/onewire_tree_search.c
 
   components:
     - component: ARM::CMSIS:CORE
