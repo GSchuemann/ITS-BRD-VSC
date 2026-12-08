@@ -21,6 +21,9 @@
 #define DS18B20_TEMP_DIVIDER 16.0 
 typedef struct TempSensorNode {
    uint8_t rom[ROM_SIZE];
+   uint8_t has_info_line_printed;
+   uint8_t retry_count;
+   uint8_t temp_buffer[EIGHT_BYTE];
    struct TempSensorNode * next;
 } TempSensorNode;
 void write_bit(uint8_t bit) ;

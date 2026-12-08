@@ -3,6 +3,13 @@
 #include <stdlib.h>
 
 #define  FAST_MOD8 7
+
+enum TreeDiversionStatus {
+   WRITTEN_0,
+   WRITTEN_1,
+   NO_ACTION_YET,
+};
+
 static int search_for_serial(int position, uint8_t *current_serial, uint8_t unresolved_paths[], uint8_t *unhandled_index) {
    // printf("pos %d, pos Mod %d , pos Div %d \r\n", position,position&7,position/8);
    // printf("2 Bits %d\r\n", twoBits);
@@ -10,37 +17,36 @@ static int search_for_serial(int position, uint8_t *current_serial, uint8_t unre
 
    switch ((read_bit() << 1) | read_bit()) {
       case 2:
-         current_serial[position/BYTE] |= (1) << (position &FAST_MOD8);  
+         current_serial[position/BYTE] |= 1 << (position &FAST_MOD8);  
          write_bit(1);
          delay_us(2);
          break;
       case 1:
-         current_serial[position/BYTE] |= (0) << (position&FAST_MOD8);  
+         current_serial[position/BYTE] |= 0 << (position&FAST_MOD8);  
          write_bit(0);
          break;
       case 0:
-         if(unresolved_paths[idx] == 0 && (unresolved_paths[idx+1] == 2 || position == EIGHT_BYTE)) {
+         if(unresolved_paths[idx] == WRITTEN_0 && unresolved_paths[idx+1] == NO_ACTION_YET) {
             current_serial[position/BYTE] |= 1 << (position&FAST_MOD8);  
             write_bit(1);
-            unresolved_paths[idx] = 1;
-         } else if(unresolved_paths[idx] == 0 && unresolved_paths[idx+1] == 1){
+            unresolved_paths[idx] = WRITTEN_1;
+         } else if(unresolved_paths[idx] == WRITTEN_0 && unresolved_paths[idx+1] == WRITTEN_1){
             current_serial[position/BYTE] |= 1 << (position&FAST_MOD8);  
             write_bit(1);
-            unresolved_paths[idx] = 1;
-            unresolved_paths[idx+1] = 2;
-         } else if(unresolved_paths[idx] == 1 && unresolved_paths[idx +1] == 0){
+            unresolved_paths[idx] = WRITTEN_1;
+            unresolved_paths[idx+1] = NO_ACTION_YET;
+         } else if(unresolved_paths[idx] == WRITTEN_1 && unresolved_paths[idx +1] == WRITTEN_0){
             current_serial[position/BYTE] |= 1 << (position&FAST_MOD8);  
             write_bit(1);
          }
-         else if ( unresolved_paths[idx] == 0 && unresolved_paths[idx+1] ==0 ) { //DO NOTIHING
+         else if ( unresolved_paths[idx] == WRITTEN_0 && unresolved_paths[idx+1] == WRITTEN_0 ) { //DO NOTIHING
             current_serial[position/BYTE] |= 0 << (position&FAST_MOD8);  
             write_bit(0);
-         } else if(unresolved_paths[idx] == 2) {
+         } else if(unresolved_paths[idx] == NO_ACTION_YET) {
             current_serial[position/BYTE] |= 0 << (position&FAST_MOD8);  
             write_bit(0);
-            unresolved_paths[idx] = 0;
-
-            unresolved_paths[idx+1] = 2;
+            unresolved_paths[idx] = WRITTEN_0;
+            unresolved_paths[idx+1] = NO_ACTION_YET;
          }
          *unhandled_index = ++idx;
          break;
@@ -51,9 +57,9 @@ static int search_for_serial(int position, uint8_t *current_serial, uint8_t unre
 }
 
 int begin_tree_search(TempSensorNode **temp_sensors) {
-     int has_unresolved_path = 1;
-   uint8_t unresolved_paths[EIGHT_BYTE] = {};
-   for (int i = 0; i < EIGHT_BYTE; i++) {
+   int has_unresolved_path = 1;
+   uint8_t unresolved_paths[EIGHT_BYTE +1] = {};
+   for (int i = 0; i < (EIGHT_BYTE +1); i++) {
       unresolved_paths[i] = 2; //TWO MEANS not handled yet, 1 TODO, 0 DONE 
    }
    while (has_unresolved_path) {
@@ -81,7 +87,7 @@ int begin_tree_search(TempSensorNode **temp_sensors) {
          if (unresolved_paths[i] == 0) {
             has_unresolved_path = 1;
          }
-        }
-    }
-    return 0;
+      }
+   }
+   return 0;
 }

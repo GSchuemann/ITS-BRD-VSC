@@ -21,7 +21,18 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+#define TEMP_X_POS 30
+#define PDROM_X_POS 10
+#define SENSOR_X_POS 0
 
+static char convert_to_ascii(uint8_t byte){
+   int nibble =  byte & 0x0F;
+   if(nibble < 10) {
+      return nibble + '0';
+   }
+   return nibble + 'A';
+}
 int main(void) {
    static TempSensorNode *temp_sensors[1] = {NULL}; //Address of linked lists for sensors!
    initITSboard(); // Initialisierung des ITS Boards
@@ -38,27 +49,55 @@ int main(void) {
          printf("%02X ", buf[i]);
       }
       validate_crc(buf);
-      TempSensorNode temp_sensor = *temp_sensors[0]; 
-      int i = 0;
-      while (1) {
+      TempSensorNode *temp_sensor = temp_sensors[0];
+      const int START_INDEX = 1;
+      int i = START_INDEX;
+      GUI_clear(WHITE);
+      lcdGotoXY(SENSOR_X_POS, 0);
+      lcdPrintS("Sensor");
+      lcdGotoXY(PDROM_X_POS, 0);
+      lcdPrintS("PDROM");
+      lcdGotoXY(TEMP_X_POS, 0);
+      lcdPrintS("Temp. [C]");
+
+      while (1) { //Todo while no error
          uint8_t scratchpad[SCRATHPAD_SIZE] = {};
-         read_temp(temp_sensor.rom, scratchpad);
+         read_temp(temp_sensor -> rom, scratchpad);
          for(int i = 0; i < SCRATHPAD_SIZE; i++){
             printf("%02X ", scratchpad[i]);
          }
          int16_t temp = (int16_t)(scratchpad[0] | (scratchpad[1] << BYTE));
          double t_celsius = temp / DS18B20_TEMP_DIVIDER; //TODO check for the other sensor
+         if(temp_sensor -> has_info_line_printed != 1) 
+         {
+            temp_sensor -> has_info_line_printed = 1;
+            lcdGotoXY(SENSOR_X_POS, i);
+            printf("%x \r\n", temp_sensor -> rom[0]);
+            if(temp_sensor -> rom[0] == 0x28 ) {
+               lcdPrintS("DS18B20");
+            } else if (temp_sensor -> rom[0] == 0x10){
+               lcdPrintS("DS18S20");
+            }
+            lcdGotoXY(PDROM_X_POS, i);
+            char buf[EIGHT_BYTE *2] = {};
+            for(int i = 1; i < SCRATHPAD_SIZE;i++) {
+               int buf_idx = (i-1) * 2;
+               buf[buf_idx] = convert_to_ascii(scratchpad[i]);
+               buf[buf_idx +1] = convert_to_ascii((scratchpad[i] >> 4));
+            }
+            buf[EIGHT_BYTE] = NULL;
+            lcdPrintS(buf);
+         }
          char buf[EIGHT_BYTE] = {};
          snprintf(buf, sizeof(buf), "%.02f",t_celsius);
-         lcdGotoXY(0, i);
+         lcdGotoXY(TEMP_X_POS, i);
          lcdPrintS(buf);
-         printf("Temp = %.02f *C\r\n", t_celsius);
-         if(temp_sensor.next != NULL){
+         if(temp_sensor -> next != NULL){
             ++i;
-            temp_sensor = *temp_sensor.next;
+            temp_sensor = temp_sensor -> next;
          } else {
-            i = 0;
-            temp_sensor = *temp_sensors[0];
+            i = START_INDEX;
+            temp_sensor = temp_sensors[0];
          }
       }
 
