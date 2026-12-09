@@ -22,6 +22,8 @@
 #include "BMP_types.h"
 #include "LCD_GUI.h"
 #include "LCD_Touch.h"
+#include "bmp_rle8.h"
+#include "bmp_uncompressed.h"
 #include "error.h"
 #include "errorhandler.h" /* EOK */
 #include "fileHeader.h"   /* input_file_header */
@@ -31,12 +33,9 @@
 #include "input.h" /* ask_transport, init_input */
 #include "lcd.h"
 #include "palette.h"
+#include "pixeldata.h"
 #include "usb_clock_config.h"
 #include <timer.h>
-#include "pixeldata.h"
-#include "bmp_uncompressed.h"
-#include "bmp_rle8.h"
-
 
 static int show_picture(void) {
    BITMAPFILEHEADER file_hdr;
@@ -48,10 +47,9 @@ static int show_picture(void) {
    RETURN_ON_ERROR(pixeldata_skip_gap(&file_hdr, &info_hdr));
    if (BI_RLE8 == info_hdr.biCompression) {
       return bmp_rle8_draw(&info_hdr);
-   }            
+   }
    return bmp_uncompressed_draw(&info_hdr);
 }
-
 
 /**
  * @brief  Main program

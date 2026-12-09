@@ -5,8 +5,11 @@
         },
         "Programs/DrehgeberPolling/DrehgeberPolling": {
             "activeTargetType": "ITSboard"
+        },
+        "Programs/PicToScreen/PicToScreen": {
+            "activeTargetType": "ITSboard"
         }
     },
-    "activeSolution": "../Programs/DrehgeberPolling/DrehgeberPolling.csolution.yml",
+    "activeSolution": "../Programs/PicToScreen/PicToScreen.csolution.yml",
     "activeTarget": "ITSboard"
 }

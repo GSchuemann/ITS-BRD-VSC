@@ -1,3 +1,10 @@
+/**
+ ******************************************************************************
+ * @file    palette.c
+ * @author  Xuan Hoang Duy Trinh, Georg Schümann
+ * @brief   Einlesen der BMP-Farbpalette und bereit stellen ihrer RGB565-Farben
+ ******************************************************************************
+ */
 #include "palette.h"
 #include "errorhandler.h"
 #include "input.h"
