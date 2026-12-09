@@ -12,7 +12,7 @@
  *  @return     void
  ****************************************************************************************
  */
-extern void picture_out_pixel(int x, int y, uint16_t color);
+extern void picture_out_pixel(int pos_x, int pos_y, uint16_t color);
 
 /*
  ****************************************************************************************
@@ -24,6 +24,6 @@ extern void picture_out_pixel(int x, int y, uint16_t color);
  *  @return     void
  ****************************************************************************************
  */
-void picture_out_row(int y, uint16_t row[]);
+void picture_out_row(int pos_y, uint16_t row[]);
 
 #endif
