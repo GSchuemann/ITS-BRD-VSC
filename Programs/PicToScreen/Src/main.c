@@ -61,7 +61,7 @@ int main(void) {
    switch_to_168_MHz(); // Zur Unterstützung von USB wird die Taktrate auf ein
                         // vielfaches von 42 MHz gesetzt
    initTimer();
-   GUI_init(DEFAULT_BRIGHTNESS); // Initialisierung des LCD Boards mit Touch
+   GUI_init(DEFAULT_BRIGHTNESS+500); // Initialisierung des LCD Boards mit Touch
    TP_Init(false);               // Initialisierung des LCD Boards mit Touch
    if (!checkVersionFlashFonts()) {
       Error_Handler();

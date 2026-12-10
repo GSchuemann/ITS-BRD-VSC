@@ -25,11 +25,21 @@
 typedef struct TempSensorNode {
    uint8_t rom[ROM_SIZE];
    uint8_t has_info_line_printed;
-   uint8_t retry_count;
-   uint8_t temp_buffer[EIGHT_BYTE];
    struct TempSensorNode *next;
 } TempSensorNode;
+/**
+ ****************************************************************************************
+ *  @brief      Writes a bit to the onewire sensors
+ * *
+ *  @return     void
+ ****************************************************************************************/
 void write_bit(uint8_t bit);
+/**
+ ****************************************************************************************
+ *  @brief      Reads a bit from the onewire sensors +
+ * *
+ *  @return     void
+ ****************************************************************************************/
 uint8_t read_bit();
 uint8_t reset();
 void write_byte(uint8_t byte);
@@ -37,6 +47,8 @@ uint8_t read_byte();
 void write_bytes(const uint8_t *byte, size_t length);
 void read_bytes(uint8_t *byte, size_t length);
 void read_temp(const uint8_t *rom, uint8_t *scratchpad);
+void start_meas(const uint8_t *rom);
 int validate_crc(const uint8_t *rom_code, uint8_t length);
+void start_meas_all(void);
 
 #endif

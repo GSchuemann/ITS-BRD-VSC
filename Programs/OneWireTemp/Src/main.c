@@ -78,8 +78,7 @@ static void print_temp_on_display(const uint8_t *scratchpad,
    lcdPrintS(buf);
 }
 int main(void) {
-   static TempSensorNode *temp_sensors[1] = {
-       NULL};      // Address of linked lists for sensors!
+   static TempSensorNode *temp_sensors = NULL;      // Address of linked lists for sensors!
    initITSboard(); // Initialisierung des ITS Boards
    initTimer();
    GUI_init(DEFAULT_BRIGHTNESS); // Initialisierung des LCD Boards mit Touch
@@ -89,9 +88,9 @@ int main(void) {
    while (1) { // endless loop
       set_up_screen();
       if (error) {
-         free_temp_sensor_nodes(temp_sensors);
+         free_temp_sensor_nodes(&temp_sensors);
       }
-      error = begin_tree_search(temp_sensors);
+      error = begin_tree_search(&temp_sensors);
       if (error) {
          GUI_clear(WHITE);
          lcdGotoXY(0, 0);
@@ -101,29 +100,35 @@ int main(void) {
          delay_ms(FIVE_SECONDS_IN_MS);
       }
       reset();
-      TempSensorNode *temp_sensor = temp_sensors[0];
+      TempSensorNode *temp_sensor = temp_sensors;
       const int START_INDEX = 1;
       // NOLINTBEGIN
       int i = START_INDEX;
       // NOLINTEND
+
+
+      start_meas_all();
       while (!error) {
          if(temp_sensor == NULL){
             error = 1;
             break;
          }
+
          uint8_t scratchpad[SCRATHPAD_SIZE] = {};
-         read_temp(temp_sensor->rom, scratchpad);
-         error = validate_crc(scratchpad, SCRATHPAD_SIZE);
-         if (error) {
-            break;
-         };
-         print_temp_on_display(scratchpad, temp_sensor, i);
+            read_temp(temp_sensor->rom, scratchpad);
+            error = validate_crc(scratchpad, SCRATHPAD_SIZE);
+            if (error) {
+               break;
+            };
+            print_temp_on_display(scratchpad, temp_sensor, i);
+
          if (temp_sensor->next != NULL) {
             ++i;
             temp_sensor = temp_sensor->next;
          } else {
+            start_meas_all();
             i = START_INDEX;
-            temp_sensor = temp_sensors[0];
+            temp_sensor = temp_sensors;
          }
       }
    }

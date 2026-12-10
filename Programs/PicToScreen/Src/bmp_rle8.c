@@ -8,6 +8,8 @@
  */
 /* Includes ------------------------------------------------------------------*/
 #include "bmp_rle8.h"
+#include "LCD_GUI.h"
+#include "LCD_general.h"
 #include "errorhandler.h"
 #include "input.h"
 #include "palette.h"
@@ -21,8 +23,8 @@
 #define ESC_END_OF_BITMAP 1
 #define ESC_DELTA 2
 #define ODD_RUN_PADDING 2
-#define WIDTH 480
-#define HEIGHT 320
+#define WIDTH LCD_WIDTH
+#define HEIGHT LCD_HEIGHT
 #define MAX_COMPRESSION 13
 #define RED_SHIFT 11
 #define GREEN_SHIFT 5
@@ -123,7 +125,7 @@ static void compress_row(int radius, int length, int row) { // NOLINT
       out_x++;
    }
    for (; out_x < WIDTH; out_x++) {
-      dst[out_x] = 0x0000;
+      dst[out_x] = BLACK;
    }
 }
 

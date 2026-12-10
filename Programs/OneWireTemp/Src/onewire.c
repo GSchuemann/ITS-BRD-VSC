@@ -116,19 +116,30 @@ int validate_crc(const uint8_t *rom_code,uint8_t length) {
     printf("calc crc %x, given crc %x \r\n",crc,rom_code[length-1]);
     return !(crc == rom_code[length-1]);
 }
-void read_temp(const uint8_t *rom, uint8_t *scratchpad)
+
+void start_meas(const uint8_t *rom)
 {
     reset();
     write_byte(CMD_MATCH_ROM);
     write_bytes( rom, ROM_SIZE);
     write_byte(CMD_CONVERT_T);
+}
+
+void start_meas_all(void)
+{   
+    reset();
+    write_byte(CMD_SKIP_ROM);
+    write_byte(CMD_CONVERT_T);
     set_pin1_push_pull();
     set_pin1_high();
     delay_ms(TEMP_READ_DELAY);
+    set_pin1_open_drain();
+}
+
+void read_temp(const uint8_t *rom, uint8_t *scratchpad) {
     reset();
     write_byte(CMD_MATCH_ROM);
     write_bytes( rom, ROM_SIZE);
     write_byte(CMD_READ_SCRATCHPAD);
     read_bytes(scratchpad, SCRATHPAD_SIZE);
 }
-

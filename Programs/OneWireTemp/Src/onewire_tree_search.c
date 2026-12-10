@@ -38,35 +38,36 @@ static int search_for_serial(int position, uint8_t *current_serial,
       write_bit(0);
       break;
    case 0:
-      if (unresolved_paths[idx] == WRITTEN_0 &&
-          unresolved_paths[idx + 1] == NO_ACTION_YET) {
+      if(unresolved_paths[idx]  == WRITTEN_0) {
+         if(unresolved_paths[idx+1] == WRITTEN_0) {
+            current_serial[position / BYTE] |= 0 << (position & FAST_MOD8);
+            write_bit(0);
+         } else if(unresolved_paths[idx+1] == NO_ACTION_YET) {
+            current_serial[position / BYTE] |= 1 << (position & FAST_MOD8);
+            unresolved_paths[idx] = WRITTEN_1;
+            write_bit(1);
+         } else if(has_unresolved_future_branch(unresolved_paths, idx)){
+            current_serial[position / BYTE] |= 0 << (position & FAST_MOD8);
+            write_bit(0);
+         } else {
+            current_serial[position / BYTE] |= 1 << (position & FAST_MOD8);
+            unresolved_paths[idx] = WRITTEN_1;
+            write_bit(1);
+            unresolved_paths[idx+1] = NO_ACTION_YET;
+         }
+      } else if (unresolved_paths[idx] == WRITTEN_1) {
          current_serial[position / BYTE] |= 1 << (position & FAST_MOD8);
          write_bit(1);
-         unresolved_paths[idx] = WRITTEN_1;
-      } else if (unresolved_paths[idx] == WRITTEN_0 &&
-                 unresolved_paths[idx + 1] == WRITTEN_1) {
-         current_serial[position / BYTE] |= 1 << (position & FAST_MOD8);
-         write_bit(1);
-         unresolved_paths[idx] = WRITTEN_1;
-         unresolved_paths[idx + 1] = NO_ACTION_YET;
-      } else if (unresolved_paths[idx] == WRITTEN_1 &&
-                 has_unresolved_future_branch(unresolved_paths, idx)) {
-         current_serial[position / BYTE] |= 1 << (position & FAST_MOD8);
-         write_bit(1);
-      } else if (unresolved_paths[idx] == WRITTEN_0 &&
-                 unresolved_paths[idx + 1] == WRITTEN_0) { // DO NOTIHING
+      } else {
          current_serial[position / BYTE] |= 0 << (position & FAST_MOD8);
-         write_bit(0);
-      } else if (unresolved_paths[idx] == NO_ACTION_YET) {
-         current_serial[position / BYTE] |= 0 << (position & FAST_MOD8);
-         write_bit(0);
          unresolved_paths[idx] = WRITTEN_0;
-         unresolved_paths[idx + 1] = NO_ACTION_YET;
-      }
+         write_bit(0);
+         unresolved_paths[idx+1] = NO_ACTION_YET;
+      };
       *unhandled_index = ++idx;
       break;
    default:
-      return -1; // TODO Actual Error handling this is a placeholder
+      return -1;
    }
    return 0;
 }
