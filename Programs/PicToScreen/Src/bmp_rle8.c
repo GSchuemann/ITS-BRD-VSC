@@ -63,10 +63,11 @@ static int put_pixel(int pos_x, int index, int compressed) { // NOLINT
    }
    return EOK;
 }
-
+// NOLINTBEGIN
 static int draw_run(int pos_x, int count, int index,
                     const BITMAPINFOHEADER *info_hdr_p,
-                    int compressed) { // NOLINT
+                    int compressed) {
+// NOLINTEND
    int width = (int)info_hdr_p->biWidth;
 
    CHECK_OR_RETURN((pos_x + count <= width), FORMAT_ERR);
@@ -142,9 +143,9 @@ static void compress_y(int rows) {
       pixel_row[pos_x] = mean_color(sum_r, sum_g, sum_b, (uint32_t)rows);
    }
 }
-
+// NOLINTBEGIN
 static int finish_row(int width, int height, int factor, int *row_p,
-                      int *out_y_p) { // NOLINT
+                      int *out_y_p) { // NOLINTEND
    CHECK_OR_RETURN(*row_p < height, FORMAT_ERR);
    if (1 == factor) {
       picture_out_row(*out_y_p, pixel_row);
