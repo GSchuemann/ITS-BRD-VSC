@@ -99,12 +99,13 @@ void read_bytes(uint8_t *byte, size_t length){
         byte[i] = read_byte();
     }
 }
-int validate_crc(const uint8_t *rom_code) {
+int validate_crc(const uint8_t *rom_code,uint8_t length) {
     uint8_t crc = 0;
-    for (int i = 0; i < BYTE-1; i++) {
+    for (int i = 0; i < length-1; i++) {
         crc = CRC_LOOKUP[crc ^ rom_code[i]];
     }
-    return crc == rom_code[BYTE-1];
+    printf("calc crc %x, given crc %x \r\n",crc,rom_code[length-1]);
+    return !(crc == rom_code[length-1]);
 }
 void read_temp(const uint8_t *rom, uint8_t *scratchpad)
 {

@@ -1,5 +1,6 @@
 #ifndef onewire_h
 #define onewire_h 
+#include "LCD_general.h"
 #include <stdint.h>
 #include <stddef.h>
 
@@ -15,6 +16,8 @@
 #define  CMD_RECALL_E2 0xB8
 #define CMD_READ_POWER_SUPPLY 0xB4
 #define EIGHT_BYTE 64
+#define SIX_BYTE 48
+
 #define BYTE 8
 #define ROM_SIZE 8
 #define SCRATHPAD_SIZE 9
@@ -34,6 +37,6 @@ uint8_t read_byte();
 void write_bytes( const uint8_t *byte, size_t length);
 void read_bytes(uint8_t *byte, size_t length);
 void read_temp(const uint8_t *rom, uint8_t *scratchpad);
-int validate_crc(const uint8_t *rom_code);
+int validate_crc(const uint8_t *rom_code, uint8_t length);
 
 #endif

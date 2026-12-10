@@ -2,7 +2,7 @@
 #include "mydelay.h"
 #include <stdint.h>
 #include <stdlib.h>
-
+#include "onewire_tree_search.h"
 #define  FAST_MOD8 7
 
 enum TreeDiversionStatus {
@@ -63,6 +63,15 @@ static int search_for_serial(int position, uint8_t *current_serial, uint8_t unre
    return 0;
 }
 
+void free_temp_sensor_nodes(TempSensorNode **temp_sensors) {
+   while(temp_sensors[0] != NULL){
+      TempSensorNode *temp_sensor_node = temp_sensors[0];
+      temp_sensors[0] = temp_sensor_node -> next;
+      free(temp_sensor_node);
+   }
+}
+
+
 int begin_tree_search(TempSensorNode **temp_sensors) {
    int has_unresolved_path = 1;
    uint8_t unresolved_paths[EIGHT_BYTE +1] = {};
@@ -79,14 +88,18 @@ int begin_tree_search(TempSensorNode **temp_sensors) {
       for(int i = 0; i < EIGHT_BYTE; i++){
          search_for_serial(i,current_serial,unresolved_paths, &unhandled_index); //Todo check Return value
       }
-      validate_crc(current_serial);
+      int error = validate_crc(current_serial,BYTE);
+      if(error) {
+         return error;
+      }
       temp_sensor = malloc(sizeof(TempSensorNode));
       if(temp_sensor == NULL) {
-         //TODO Error handling, MALLOC Failed (ret err)
+         return 1;
       }
       for(int i = 0; i < BYTE; i++){
          temp_sensor -> rom[i] = current_serial[i];
       }
+      temp_sensor -> has_info_line_printed = 0;
       temp_sensor -> next = temp_sensors[0];
       temp_sensors[0] = temp_sensor;
 
