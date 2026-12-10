@@ -99,14 +99,12 @@ void read_bytes(uint8_t *byte, size_t length){
         byte[i] = read_byte();
     }
 }
-uint8_t validate_crc(uint8_t *crc) {
-    uint8_t local_crc = 0;
-    uint8_t x = crc[0];
-    for(int i = 9; i >1;i--) {
-        local_crc = CRC_LOOKUP[local_crc ^ x];
+int validate_crc(const uint8_t *rom_code) {
+    uint8_t crc = 0;
+    for (int i = 0; i < BYTE-1; i++) {
+        crc = CRC_LOOKUP[crc ^ rom_code[i]];
     }
-    printf(" lcoal crc chsum %x \r\n",local_crc);
-    return local_crc;
+    return crc == rom_code[BYTE-1];
 }
 void read_temp(const uint8_t *rom, uint8_t *scratchpad)
 {
@@ -122,6 +120,5 @@ void read_temp(const uint8_t *rom, uint8_t *scratchpad)
     write_bytes( rom, 8);
     write_byte(CMD_READ_SCRATCHPAD);
     read_bytes(scratchpad, 9);
-    validate_crc(scratchpad);
 }
 

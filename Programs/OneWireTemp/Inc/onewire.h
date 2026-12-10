@@ -34,6 +34,6 @@ uint8_t read_byte();
 void write_bytes( const uint8_t *byte, size_t length);
 void read_bytes(uint8_t *byte, size_t length);
 void read_temp(const uint8_t *rom, uint8_t *scratchpad);
-uint8_t validate_crc(uint8_t *crc);
+int validate_crc(const uint8_t *rom_code);
 
 #endif

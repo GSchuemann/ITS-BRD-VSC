@@ -1,5 +1,6 @@
 #include "onewire.h"
 #include "mydelay.h"
+#include <stdint.h>
 #include <stdlib.h>
 
 #define  FAST_MOD8 7
@@ -10,16 +11,22 @@ enum TreeDiversionStatus {
    NO_ACTION_YET,
 };
 
+
+static int has_unresolved_future_branch(const uint8_t unresolved_paths[], uint8_t unhandled_index) {
+   for(int i = unhandled_index +1; i < EIGHT_BYTE; ++i) {
+      if(unresolved_paths[i] == WRITTEN_0) {
+         return 1;
+      }
+   }
+   return 0;
+}
 static int search_for_serial(int position, uint8_t *current_serial, uint8_t unresolved_paths[], uint8_t *unhandled_index) {
-   // printf("pos %d, pos Mod %d , pos Div %d \r\n", position,position&7,position/8);
-   // printf("2 Bits %d\r\n", twoBits);
    uint8_t idx = *unhandled_index;
 
    switch ((read_bit() << 1) | read_bit()) {
       case 2:
          current_serial[position/BYTE] |= 1 << (position &FAST_MOD8);  
          write_bit(1);
-         delay_us(2);
          break;
       case 1:
          current_serial[position/BYTE] |= 0 << (position&FAST_MOD8);  
@@ -35,11 +42,11 @@ static int search_for_serial(int position, uint8_t *current_serial, uint8_t unre
             write_bit(1);
             unresolved_paths[idx] = WRITTEN_1;
             unresolved_paths[idx+1] = NO_ACTION_YET;
-         } else if(unresolved_paths[idx] == WRITTEN_1 && unresolved_paths[idx +1] == WRITTEN_0){
+         } else if(unresolved_paths[idx] == WRITTEN_1 && has_unresolved_future_branch(unresolved_paths, idx)){
             current_serial[position/BYTE] |= 1 << (position&FAST_MOD8);  
             write_bit(1);
          }
-         else if ( unresolved_paths[idx] == WRITTEN_0 && unresolved_paths[idx+1] == WRITTEN_0 ) { //DO NOTIHING
+         else if (unresolved_paths[idx] == WRITTEN_0 && unresolved_paths[idx+1] == WRITTEN_0 ) { //DO NOTIHING
             current_serial[position/BYTE] |= 0 << (position&FAST_MOD8);  
             write_bit(0);
          } else if(unresolved_paths[idx] == NO_ACTION_YET) {
@@ -60,7 +67,7 @@ int begin_tree_search(TempSensorNode **temp_sensors) {
    int has_unresolved_path = 1;
    uint8_t unresolved_paths[EIGHT_BYTE +1] = {};
    for (int i = 0; i < (EIGHT_BYTE +1); i++) {
-      unresolved_paths[i] = 2; //TWO MEANS not handled yet, 1 TODO, 0 DONE 
+      unresolved_paths[i] = NO_ACTION_YET; //TWO MEANS not handled yet, 1 TODO, 0 DONE 
    }
    while (has_unresolved_path) {
       TempSensorNode *temp_sensor;
@@ -72,6 +79,7 @@ int begin_tree_search(TempSensorNode **temp_sensors) {
       for(int i = 0; i < EIGHT_BYTE; i++){
          search_for_serial(i,current_serial,unresolved_paths, &unhandled_index); //Todo check Return value
       }
+      validate_crc(current_serial);
       temp_sensor = malloc(sizeof(TempSensorNode));
       if(temp_sensor == NULL) {
          //TODO Error handling, MALLOC Failed (ret err)
