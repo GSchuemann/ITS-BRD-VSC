@@ -6,6 +6,15 @@
 #include "mydelay.h"
 
 #define  RESET_PULS_DELAY 480
+#define TEMP_READ_DELAY 750
+#define  SIX 6
+#define  SIXTY_FOUR 64
+#define TEN 10
+#define  SEVENTY 70
+#define FOUR_HUNDRED_TEN 410
+#define NINE 9
+#define SIXTY 60
+#define  FIFTY_FIVE 55
 
 const uint8_t CRC_LOOKUP[256] = {
 0, 94, 188, 226, 97, 63, 221, 131, 194, 156, 126, 32, 163, 253, 31,
@@ -45,23 +54,23 @@ const uint8_t CRC_LOOKUP[256] = {
 void write_bit(uint8_t bit) {
     if(bit) {
         set_pin1_low();
-        delay_us(6);
+        delay_us(SIX);
         set_pin1_high();
-        delay_us(64);
+        delay_us(SIXTY_FOUR);
     } else {
         set_pin1_low();
-        delay_us(60);
+        delay_us(SIXTY);
         set_pin1_high();
-        delay_us(10);
+        delay_us(TEN);
     }
 }
 uint8_t read_bit() {
     set_pin1_low();
-    delay_us(6);
+    delay_us(SIX);
     set_pin1_input();
-    delay_us(9);
+    delay_us(NINE);
     uint8_t bit = read_pin1();
-    delay_us(55);
+    delay_us(FIFTY_FIVE);
     set_pin1_output();
     set_pin1_high();
     return bit;
@@ -70,20 +79,20 @@ uint8_t reset(){
     set_pin1_low();
     delay_us(RESET_PULS_DELAY);
     set_pin1_high();
-    delay_us(70);
+    delay_us(SEVENTY);
     uint8_t bit = read_pin1();
-    delay_us(410);
+    delay_us(FOUR_HUNDRED_TEN);
     return bit;
 }
 
-void write_byte(uint8_t b) {
-    for(int i = 0; i < 8;i++) {
-        write_bit((b >> i) & 1U);
+void write_byte(uint8_t byte) {
+    for(int i = 0; i < BYTE;i++) {
+        write_bit((byte >> i) & 1U);
     }
 }
 uint8_t read_byte(){
     uint8_t byte = 0;
-    for(int i = 0; i < 8;i++) {
+    for(int i = 0; i < BYTE;i++) {
         byte |= read_bit() << i;
     }
     return byte;
@@ -111,15 +120,15 @@ void read_temp(const uint8_t *rom, uint8_t *scratchpad)
 {
     reset();
     write_byte(CMD_MATCH_ROM);
-    write_bytes( rom, 8);
+    write_bytes( rom, ROM_SIZE);
     write_byte(CMD_CONVERT_T);
     set_pin1_push_pull();
     set_pin1_high();
-    delay_ms(750);
+    delay_ms(TEMP_READ_DELAY);
     reset();
     write_byte(CMD_MATCH_ROM);
-    write_bytes( rom, 8);
+    write_bytes( rom, ROM_SIZE);
     write_byte(CMD_READ_SCRATCHPAD);
-    read_bytes(scratchpad, 9);
+    read_bytes(scratchpad, SCRATHPAD_SIZE);
 }
 

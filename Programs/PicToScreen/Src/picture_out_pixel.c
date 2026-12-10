@@ -12,7 +12,7 @@
 
 #define LCD_WIDTH 480
 #define LCD_HEIGHT 320
-void picture_out_pixel(int pos_x, int pos_y, uint16_t color) { // NOLINT
+void picture_out_pixel(int pos_x, int pos_y, uint16_t color) { //NOLINT
    Coordinate crd;
 
    if ((pos_x < 0) || (pos_x >= LCD_WIDTH) || (pos_y < 0) ||
