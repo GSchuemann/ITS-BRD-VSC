@@ -184,8 +184,10 @@ project:
         - file: ../../ITS_BRD_LIB/Inc/lcd.h
         - file: Inc/io.h
         - file: Inc/onewire.h
-        - file: Inc/mydelay.h
+        - file: Inc/ow_delay.h
         - file: Inc/onewire_tree_search.h
+        - file: Inc/ow_status.h
+        - file: Inc/display.h
 
     # Benutzerdefinierte Programmdateien
     - group: Program/User/Src
@@ -193,8 +195,9 @@ project:
         - file: Src/main.c
         - file: Src/io.c
         - file: Src/onewire.c
-        - file: Src/mydelay.c
+        - file: Src/ow_delay.c
         - file: Src/onewire_tree_search.c
+        - file: Src/display.c
 
   components:
     - component: ARM::CMSIS:CORE

@@ -5,8 +5,8 @@
             "name": "STLink@pyOCD (launch)",
             "type": "gdbtarget",
             "request": "launch",
-            "cwd": "${workspaceFolder}/Programs/PicToScreen",
-            "program": "out/PicToScreen/ITSboard/Debug/PicToScreen.axf",
+            "cwd": "${workspaceFolder}/Programs/OneWireTemp",
+            "program": "out/OneWireTemp/ITSboard/Debug/OneWireTemp.axf",
             "gdb": "arm-none-eabi-gdb",
             "auxiliaryGdb": true,
             "preLaunchTask": "CMSIS Load",
@@ -27,14 +27,15 @@
                     "gdbserver",
                     "--probe",
                     "stlink:",
+                    "--connect",
+                    "attach",
                     "--cbuild-run",
                     "${command:cmsis-csolution.getCbuildRunFile}",
                     "--quiet",
                     "--log",
                     "*.cbuild_run,*server=info"
                 ],
-                "port": "3333",
-                "serverDisconnectTimeout": 3000
+                "port": "3333"
             },
             "cmsis": {
                 "cbuildRunFile": "${command:cmsis-csolution.getCbuildRunFile}",
@@ -45,8 +46,8 @@
             "name": "STLink@pyOCD (attach)",
             "type": "gdbtarget",
             "request": "attach",
-            "cwd": "${workspaceFolder}/Programs/PicToScreen",
-            "program": "out/PicToScreen/ITSboard/Debug/PicToScreen.axf",
+            "cwd": "${workspaceFolder}/Programs/OneWireTemp",
+            "program": "out/OneWireTemp/ITSboard/Debug/OneWireTemp.axf",
             "gdb": "arm-none-eabi-gdb",
             "auxiliaryGdb": true,
             "initCommands": [

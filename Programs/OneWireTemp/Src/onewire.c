@@ -3,7 +3,8 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
-#include "mydelay.h"
+#include "ow_delay.h"
+#include "ow_status.h"
 
 #define  RESET_PULS_DELAY 480
 #define TEMP_READ_DELAY 750
@@ -108,13 +109,15 @@ void read_bytes(uint8_t *byte, size_t length){
         byte[i] = read_byte();
     }
 }
-int validate_crc(const uint8_t *rom_code,uint8_t length) {
+OwStatus validate_crc(const uint8_t *rom_code,uint8_t length) {
     uint8_t crc = 0;
     for (int i = 0; i < length-1; i++) {
         crc = CRC_LOOKUP[crc ^ rom_code[i]];
     }
-    printf("calc crc %x, given crc %x \r\n",crc,rom_code[length-1]);
-    return !(crc == rom_code[length-1]);
+    if(crc == rom_code[length-1]){
+        return OW_OK;
+    }
+    return OW_CRC_INVALID;
 }
 
 void start_meas(const uint8_t *rom)

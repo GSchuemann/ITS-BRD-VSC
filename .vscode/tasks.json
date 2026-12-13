@@ -25,10 +25,16 @@
         },
         {
             "label": "CMSIS Erase",
-            "type": "cmsis-csolution.pyocd",
+            "type": "shell",
             "command": "pyocd",
             "options": {
-                "cwd": "${workspaceFolder}/Programs/PicToScreen"
+                "cwd": "${workspaceFolder}/Programs/OneWireTemp",
+                "shell": {
+                    "executable": "/bin/bash",
+                    "args": [
+                        "-c"
+                    ]
+                }
             },
             "args": [
                 "erase",
@@ -42,10 +48,16 @@
         },
         {
             "label": "CMSIS Load",
-            "type": "cmsis-csolution.pyocd",
+            "type": "shell",
             "command": "pyocd",
             "options": {
-                "cwd": "${workspaceFolder}/Programs/PicToScreen"
+                "cwd": "${workspaceFolder}/Programs/OneWireTemp",
+                "shell": {
+                    "executable": "/bin/bash",
+                    "args": [
+                        "-c"
+                    ]
+                }
             },
             "args": [
                 "load",
@@ -58,15 +70,23 @@
         },
         {
             "label": "CMSIS Run",
-            "type": "cmsis-csolution.pyocd",
+            "type": "shell",
             "command": "pyocd",
             "options": {
-                "cwd": "${workspaceFolder}/Programs/PicToScreen"
+                "cwd": "${workspaceFolder}/Programs/OneWireTemp",
+                "shell": {
+                    "executable": "/bin/bash",
+                    "args": [
+                        "-c"
+                    ]
+                }
             },
             "args": [
                 "gdbserver",
                 "--probe",
                 "stlink:",
+                "--connect",
+                "attach",
                 "--persist",
                 "--reset-run",
                 "--cbuild-run",
@@ -91,19 +111,16 @@
             "type": "shell",
             "command": "pyocd",
             "options": {
-                "cwd": "${workspaceFolder}/Programs/PicToScreen",
+                "cwd": "${workspaceFolder}/Programs/OneWireTemp",
                 "shell": {
-                    "executable": "cmd.exe",
+                    "executable": "/bin/bash",
                     "args": [
-                        "/d",
-                        "/c"
+                        "-c"
                     ]
                 }
             },
             "args": [
-                "info",
-                "--probe",
-                "stlink:",
+                "list",
                 "--cbuild-run",
                 "${command:cmsis-csolution.getCbuildRunFile}"
             ],

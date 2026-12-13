@@ -1,6 +1,7 @@
 #ifndef onewire_tree_search_h
 #define onewire_tree_search_h
 #include "onewire.h"
+#include "ow_status.h"
 /**
  ****************************************************************************************
  *  @brief      Searches for connected onewire sensors
@@ -9,7 +10,7 @@
  **
  *  @return     int is 0 if no error and 1 if an error occured. Possible errors are Malloc not possible or Temp Sensors return invalid data, during search
  ****************************************************************************************/
-int begin_tree_search(TempSensorNode **temp_sensors);
+OwStatus begin_tree_search(TempSensorNode **temp_sensors);
 /**
  ****************************************************************************************
  *  @brief      Frees the memory of the temp Sensor linked list

@@ -1,6 +1,7 @@
 #ifndef onewire_h
 #define onewire_h
 #include "LCD_general.h"
+#include "ow_status.h"
 #include <stddef.h>
 #include <stdint.h>
 
@@ -48,7 +49,7 @@ void write_bytes(const uint8_t *byte, size_t length);
 void read_bytes(uint8_t *byte, size_t length);
 void read_temp(const uint8_t *rom, uint8_t *scratchpad);
 void start_meas(const uint8_t *rom);
-int validate_crc(const uint8_t *rom_code, uint8_t length);
+OwStatus validate_crc(const uint8_t *rom_code, uint8_t length);
 void start_meas_all(void);
 
 #endif
