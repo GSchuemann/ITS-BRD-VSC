@@ -69,7 +69,7 @@ void print_error(OwStatus error){
     lcdGotoXY(0, 0);
     switch (error) {
         case OW_CRC_INVALID:
-            lcdPrintS("CRC Validierung Fehlgeschlagen. "
+            lcdPrintS("CRC Validierung Fehlgeschlagen! "
                     "Suche wird in 5 Sek. neu gestartet.");
             break;
         case OW_NO_TEM_SENSORS:

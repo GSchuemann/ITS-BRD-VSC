@@ -109,12 +109,12 @@ void read_bytes(uint8_t *byte, size_t length){
         byte[i] = read_byte();
     }
 }
-OwStatus validate_crc(const uint8_t *rom_code,uint8_t length) {
+OwStatus validate_crc(const uint8_t *bytes,uint8_t length) {
     uint8_t crc = 0;
     for (int i = 0; i < length-1; i++) {
-        crc = CRC_LOOKUP[crc ^ rom_code[i]];
+        crc = CRC_LOOKUP[crc ^ bytes[i]];
     }
-    if(crc == rom_code[length-1]){
+    if(crc == bytes[length-1]){
         return OW_OK;
     }
     return OW_CRC_INVALID;

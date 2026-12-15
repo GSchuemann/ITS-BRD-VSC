@@ -42,14 +42,80 @@ void write_bit(uint8_t bit);
  *  @return     void
  ****************************************************************************************/
 uint8_t read_bit();
+/**
+ ****************************************************************************************
+ *  @brief      Resets all connected sensors.
+ * *
+ * *
+ *  @return     void
+ ****************************************************************************************/
 uint8_t reset();
+/**
+ ****************************************************************************************
+ *  @brief      Writes a Byte (i-Bit) to the onewire sensors.
+ * *
+ *  @return     void
+ ****************************************************************************************/
 void write_byte(uint8_t byte);
+/**
+ ****************************************************************************************
+ *  @brief      Reads a byte from the onewire Sensors.
+ * *
+ *  @return     byte
+ ****************************************************************************************/
 uint8_t read_byte();
+/**
+ ****************************************************************************************
+ *  @brief      Writes multiples Bytes to the Sensors
+ * *
+ *  @param      byte a pointer to bytes, that should be written. length: number of bytes to be written.
+ * *
+ *  @return     void
+ ****************************************************************************************/
 void write_bytes(const uint8_t *byte, size_t length);
+/**
+ ****************************************************************************************
+ *  @brief      Reads multiple Bytes from the onewire sensors
+ * *
+ *  @param      byte, pointer to the memory where read bytes are stored. length: number of bytes to be read.
+ * *
+ *  @return     void
+ ****************************************************************************************/
 void read_bytes(uint8_t *byte, size_t length);
+/**
+ ****************************************************************************************
+ *  @brief      Reads temperature from a specified sensor. 
+ * *
+ *  @param      rom: Rom Code for the sensor, where the temp should be read from. scratchpad: Srcatchpad, where sensor Response is written to.
+ * *
+ *  @return     void
+ ****************************************************************************************/
 void read_temp(const uint8_t *rom, uint8_t *scratchpad);
+/**
+ ****************************************************************************************
+ *  @brief      Starts Temperature Measurement on a specified Sensors.
+ * *
+ *  @param      rom: Rom Code for the sensor where the temp measurement should be started.
+ * *
+ *  @return     void
+ ****************************************************************************************/
 void start_meas(const uint8_t *rom);
-OwStatus validate_crc(const uint8_t *rom_code, uint8_t length);
+/**
+ ****************************************************************************************
+ *  @brief      Validates the CRC (Onewire Specific Check Sum)
+ * *
+ *  @param      bytes, for which the CRC is valdiated, The CRC that is validated against must be the lsb.
+ *              length: number of the byte array for which the CRC is validated. Usually for ROM 8, Scrachtpad 9.
+ * *
+ *  @return     OwStatus, if CRC is correct "OW_OK", else "OW_CRC_INVALID"
+ ****************************************************************************************/
+OwStatus validate_crc(const uint8_t *bytes, uint8_t length);
+/**
+ ****************************************************************************************
+ *  @brief      Starts the measurement of all connected temp sensors.
+ * *
+ *  @return     void
+ ****************************************************************************************/
 void start_meas_all(void);
 
 #endif

@@ -11,8 +11,6 @@
 #include "LCD_Touch.h"
 #include "init.h"
 #include "io.h"
-#include "lcd.h"
-#include "ow_delay.h"
 #include "onewire_tree_search.h"
 #include "ow_status.h"
 
@@ -21,8 +19,6 @@
 #include <stdint.h>
 #include "display.h"
 #include <string.h>
-
-
 
 
 int main(void) {
@@ -51,7 +47,6 @@ int main(void) {
       // NOLINTBEGIN
       int i = START_INDEX;
       // NOLINTEND
-
       start_meas_all();
       while (status == OW_OK) {
          if(temp_sensor == NULL){
