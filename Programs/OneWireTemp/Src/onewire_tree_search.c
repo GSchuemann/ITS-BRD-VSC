@@ -115,7 +115,7 @@ OwStatus begin_tree_search(TempSensorNode **temp_sensors) {
 
       has_unresolved_path = 0;
       for (int i = 0; i < EIGHT_BYTE; i++) {
-         if (unresolved_paths[i] == 0) {
+         if (unresolved_paths[i] == WRITTEN_0) {
             has_unresolved_path = 1;
          }
       }
