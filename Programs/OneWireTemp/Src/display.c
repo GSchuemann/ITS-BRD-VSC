@@ -39,13 +39,13 @@ void print_temp_on_display(const uint8_t *scratchpad,
          lcdPrintS("DS18S20");
       }
       lcdGotoXY(PDROM_X_POS, ROW_NUMBER);
-      char buf[SERIAL_LENGTH_IN_BYTES + 1] = {};
+      char buf[(SERIAL_LENGTH_IN_BYTES * 2) + 1] = {};
       for (int i = 1; i < BYTE - 1; i++) {
          int buf_idx = (i - 1) * 2;
          buf[buf_idx + 1] = convert_to_ascii(temp_sensor->rom[i]);
          buf[buf_idx] = convert_to_ascii((temp_sensor->rom[i] >> 4));
       }
-      buf[SERIAL_LENGTH_IN_BYTES] = NULL;
+      buf[SERIAL_LENGTH_IN_BYTES * 2] = '\0';
       lcdPrintS(buf);
    }
    char buf[EIGHT_BYTE] = {};
