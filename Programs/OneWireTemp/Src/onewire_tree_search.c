@@ -89,7 +89,10 @@ OwStatus begin_tree_search(TempSensorNode **temp_sensors) {
       TempSensorNode *temp_sensor;
       uint8_t unhandled_index = 0;
       uint8_t current_serial[BYTE] = {};
-      reset();
+      uint8_t reset_response = reset();
+      if (reset_response != 0) {
+         return OW_NO_TEM_SENSORS;
+      }
       write_byte(CMD_SEARCH_ROM);
       for (int i = 0; i < EIGHT_BYTE; i++) {
          OwStatus status = search_for_serial(i, current_serial, unresolved_paths,
