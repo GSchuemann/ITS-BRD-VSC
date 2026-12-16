@@ -1,3 +1,12 @@
+/**
+ ******************************************************************************
+ * @file    onewire_tree_search.c
+ * @author  Georg Schümann, Xuan Hoang Duy Trinh
+ * @brief   Durchsucht den OneWire-Bus nach Sensoren und speichert sie in einer Liste.
+ ******************************************************************************
+ */
+/* Includes ------------------------------------------------------------------*/
+
 #include "onewire_tree_search.h"
 #include "ow_delay.h"
 #include "onewire.h"

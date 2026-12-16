@@ -1,8 +1,8 @@
 /**
  ******************************************************************************
  * @file    main.c
- * @author  Franz Korf
- * @brief   Kleines Testprogramm fuer neu erstelle Fonts.
+ * @author  Georg Schümann, Xuan Hoang Duy Trinh 
+ * @brief   Sucht Temperatursensoren und zeigt ihre Messwerte an.
  ******************************************************************************
  */
 /* Includes ------------------------------------------------------------------*/
@@ -53,9 +53,9 @@ int main(void) {
             status = OW_NO_TEM_SENSORS;
             break;
          }
-         uint8_t scratchpad[SCRATHPAD_SIZE] = {};
+         uint8_t scratchpad[SCRATCHPAD_SIZE] = {};
             read_temp(temp_sensor->rom, scratchpad);
-            status = validate_crc(scratchpad, SCRATHPAD_SIZE);
+            status = validate_crc(scratchpad, SCRATCHPAD_SIZE);
             if (status != OW_OK) {
                break;
             };

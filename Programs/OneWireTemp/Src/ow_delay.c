@@ -1,3 +1,12 @@
+/**
+ ******************************************************************************
+ * @file    ow_delay.c
+ * @author  Georg Schümann, Xuan Hoang Duy Trinh
+ * @brief   Erzeugt Verzögerungen in Millisekunden und Mikrosekunden.
+ ******************************************************************************
+ */
+/* Includes ------------------------------------------------------------------*/
+
 #include "timer.h"
 #include <stdint.h>
 

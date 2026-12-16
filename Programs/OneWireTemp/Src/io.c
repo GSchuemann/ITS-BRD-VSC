@@ -1,3 +1,12 @@
+/**
+ ******************************************************************************
+ * @file    io.c
+ * @author  Georg Schümann, Xuan Hoang Duy Trinh
+ * @brief   Konfiguriert und steuert den Anschluss über GPIO.
+ ******************************************************************************
+ */
+/* Includes ------------------------------------------------------------------*/
+
 #include "io.h"
 #include "stm32f4xx_hal.h"
 #include <stdint.h>

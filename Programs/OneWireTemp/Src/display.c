@@ -1,3 +1,12 @@
+/**
+ ******************************************************************************
+ * @file    display.c
+ * @author  Georg Schümann, Xuan Hoang Duy Trinh 
+ * @brief   Displayausgabe von Temperatur, Sensor und Fehlermeldung.
+ ******************************************************************************
+ */
+/* Includes ------------------------------------------------------------------*/
+
 #include "LCD_GUI.h"
 #include "lcd.h"
 #include "onewire.h"

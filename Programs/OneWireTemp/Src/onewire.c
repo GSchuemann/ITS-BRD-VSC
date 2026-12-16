@@ -1,3 +1,12 @@
+/**
+ ******************************************************************************
+ * @file    onewire.c
+ * @author  Georg Schümann, Xuan Hoang Duy Trinh
+ * @brief   Steuert die OneWire-Kommunikation und liest Temperaturdaten aus.
+ ******************************************************************************
+ */
+/* Includes ------------------------------------------------------------------*/
+
 #include "onewire.h"
 #include "io.h"
 #include <stddef.h>
@@ -144,5 +153,5 @@ void read_temp(const uint8_t *rom, uint8_t *scratchpad) {
     write_byte(CMD_MATCH_ROM);
     write_bytes( rom, ROM_SIZE);
     write_byte(CMD_READ_SCRATCHPAD);
-    read_bytes(scratchpad, SCRATHPAD_SIZE);
+    read_bytes(scratchpad, SCRATCHPAD_SIZE);
 }

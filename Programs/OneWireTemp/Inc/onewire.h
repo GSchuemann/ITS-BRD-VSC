@@ -13,7 +13,7 @@
 #define CMD_CONVERT_T 0x44
 #define CMD_WRITE_SCRATCHPAD 0x4E
 #define CMD_READ_SCRATCHPAD 0xBE
-#define CMD_COPY_SCRACTHPAD 0x48
+#define CMD_COPY_SCRATCHPAD 0x48
 #define CMD_RECALL_E2 0xB8
 #define CMD_READ_POWER_SUPPLY 0xB4
 #define EIGHT_BYTE 64
@@ -21,7 +21,7 @@
 
 #define BYTE 8
 #define ROM_SIZE 8
-#define SCRATHPAD_SIZE 9
+#define SCRATCHPAD_SIZE 9
 #define DS18B20_TEMP_DIVIDER 16.0
 typedef struct TempSensorNode {
    uint8_t rom[ROM_SIZE];
