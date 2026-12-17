@@ -34,11 +34,11 @@ static int has_unresolved_future_branch(const uint8_t unresolved_paths[],
    }
    return 0;
 }
-// NOLINTBEGIN
+// NOLINTBEGIN (bugprone-easily-swappable-parameters)
 static OwStatus search_for_serial(int position, uint8_t *current_serial,
                              uint8_t unresolved_paths[],
                              uint8_t *unhandled_index) {
-// NOLINTEND
+// NOLINTEND (bugprone-easily-swappable-parameters)
    uint8_t idx = *unhandled_index;
 
    switch ((read_bit() << 1) | read_bit()) {

@@ -20,7 +20,7 @@
 #define SENSOR_X_POS 0
 #define DS18B20_IDENTIFIER 0x28
 #define DS18S20_IDENTIFIER 0x10
-#define SERIAL_LENGTH_IN_BYTES (6 * 2)
+#define SERIAL_LENGTH_IN_BYTES (7 * 2)
 #define BASE_TEN_NUMBERS 10
 #define NIBBLE 0x0F
 #define FIVE_SECONDS_IN_MS 5000
@@ -49,7 +49,7 @@ void print_temp_on_display(const uint8_t *scratchpad,
       }
       lcdGotoXY(PDROM_X_POS, ROW_NUMBER);
       char buf[SERIAL_LENGTH_IN_BYTES + 1] = {};
-      for (int i = 1; i < BYTE - 1; i++) {
+      for (int i = 1; i < BYTE ; i++) {
          int buf_idx = (i - 1) * 2;
          buf[buf_idx + 1] = convert_to_ascii(temp_sensor->rom[i]);
          buf[buf_idx] = convert_to_ascii((temp_sensor->rom[i] >> 4));
@@ -86,7 +86,7 @@ void print_error(OwStatus error){
                     "Suche wird in 5 Sek. neu gestartet.");
             break;
         case OW_INVALID_SEARCH_RESP: 
-            lcdPrintS("Invalide Rückmeldung in der Tree search!"
+            lcdPrintS("Invalide Rueckmeldung in der Tree search!"
                             "Suche wird in 5 Sek. neu gestartet.");
             break;
         case OW_MALLFOC_FAILURE:
