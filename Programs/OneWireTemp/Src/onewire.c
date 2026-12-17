@@ -15,16 +15,18 @@
 #include "ow_delay.h"
 #include "ow_status.h"
 
-#define  RESET_PULS_DELAY 480
+
+#define RESET_PULS_DELAY 480
+#define PRESENCE_PULS_DELAY 90
 #define TEMP_READ_DELAY 750
-#define  SIX 6
-#define  SIXTY_FOUR 64
-#define TEN 10
-#define  SEVENTY 70
-#define FOUR_HUNDRED_TEN 410
-#define NINE 9
-#define SIXTY 60
-#define  FIFTY_FIVE 55
+#define WRITE_SLOT_ONE 6
+#define WRITE_SLOT_ZERO 60
+#define WRITE_SLOT_MAX_SAMPLE_TIME 75
+#define READ_TIME_SLOT 6
+#define MAX_READ_TIME_SLOT 60
+#define READ_SAMPLE_TIME 9
+#define MAX_READ_SAMPLE_TIME 15
+
 
 const uint8_t CRC_LOOKUP[256] = {
 0, 94, 188, 226, 97, 63, 221, 131, 194, 156, 126, 32, 163, 253, 31,
@@ -64,23 +66,23 @@ const uint8_t CRC_LOOKUP[256] = {
 void write_bit(uint8_t bit) {
     if(bit) {
         set_pin1_low();
-        delay_us(SIX);
+        delay_us(WRITE_SLOT_ONE);
         set_pin1_high();
-        delay_us(SIXTY_FOUR);
+        delay_us(WRITE_SLOT_MAX_SAMPLE_TIME - WRITE_SLOT_ONE);
     } else {
         set_pin1_low();
-        delay_us(SIXTY);
+        delay_us(WRITE_SLOT_ZERO);
         set_pin1_high();
-        delay_us(TEN);
+        delay_us(WRITE_SLOT_MAX_SAMPLE_TIME - WRITE_SLOT_ZERO);
     }
 }
 uint8_t read_bit() {
     set_pin1_low();
-    delay_us(SIX);
+    delay_us(READ_TIME_SLOT);
     set_pin1_input();
-    delay_us(NINE);
+    delay_us(READ_SAMPLE_TIME);
     uint8_t bit = read_pin1();
-    delay_us(FIFTY_FIVE);
+    delay_us(MAX_READ_TIME_SLOT - MAX_READ_SAMPLE_TIME);
     set_pin1_output();
     set_pin1_high();
     return bit;
@@ -89,9 +91,9 @@ uint8_t reset(){
     set_pin1_low();
     delay_us(RESET_PULS_DELAY);
     set_pin1_high();
-    delay_us(SEVENTY);
+    delay_us(PRESENCE_PULS_DELAY);
     uint8_t bit = read_pin1();
-    delay_us(FOUR_HUNDRED_TEN);
+    delay_us(RESET_PULS_DELAY - PRESENCE_PULS_DELAY);
     return bit;
 }
 

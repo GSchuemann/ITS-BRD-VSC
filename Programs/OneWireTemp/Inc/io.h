@@ -1,5 +1,5 @@
-#ifndef io
-#define io
+#ifndef io_h
+#define io_h
 #include <stdint.h>
 
 /**
