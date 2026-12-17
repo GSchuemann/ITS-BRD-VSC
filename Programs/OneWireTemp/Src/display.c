@@ -20,7 +20,7 @@
 #define SENSOR_X_POS 0
 #define DS18B20_IDENTIFIER 0x28
 #define DS18S20_IDENTIFIER 0x10
-#define SERIAL_LENGTH_IN_BYTES 6
+#define SERIAL_LENGTH_IN_BYTES 6 * 2
 #define BASE_TEN_NUMBERS 10
 #define NIBBLE 0x0F
 #define FIVE_SECONDS_IN_MS 5000
@@ -48,13 +48,13 @@ void print_temp_on_display(const uint8_t *scratchpad,
          lcdPrintS("DS18S20");
       }
       lcdGotoXY(PDROM_X_POS, ROW_NUMBER);
-      char buf[(SERIAL_LENGTH_IN_BYTES * 2) + 1] = {};
+      char buf[SERIAL_LENGTH_IN_BYTES + 1] = {};
       for (int i = 1; i < BYTE - 1; i++) {
          int buf_idx = (i - 1) * 2;
          buf[buf_idx + 1] = convert_to_ascii(temp_sensor->rom[i]);
          buf[buf_idx] = convert_to_ascii((temp_sensor->rom[i] >> 4));
       }
-      buf[SERIAL_LENGTH_IN_BYTES * 2] = '\0';
+      buf[SERIAL_LENGTH_IN_BYTES] = '\0';
       lcdPrintS(buf);
    }
    char buf[EIGHT_BYTE] = {};
